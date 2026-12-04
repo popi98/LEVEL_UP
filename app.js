@@ -1,15 +1,16 @@
+
 // ==========================================
-// LEVEL UP — FRONTEND + SUPABASE API
+// LEVEL UP — FRONTEND
 // ==========================================
 
 const API_BASE = "https://level-up-api-wotb.onrender.com";
-
 const tg = window.Telegram?.WebApp;
 
 const state = {
   user: null,
   goals: [],
   habits: [],
+  tasks: [],
   progress: null,
   loading: false
 };
@@ -24,61 +25,51 @@ const $ = (id) => document.getElementById(id);
 // ==========================================
 
 const THEME_STORAGE_KEY = "levelup_theme";
+const THEMES = ["green", "blue", "red"];
 
 function getSavedTheme() {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-
-    if (["dark", "light", "auto"].includes(saved)) {
-      return saved;
-    }
+    if (THEMES.includes(saved)) return saved;
   } catch (error) {
-    console.warn("Не удалось прочитать настройки темы:", error);
+    console.warn("Не удалось прочитать тему:", error);
   }
 
-  return "dark";
+  return "green";
 }
 
 let currentTheme = getSavedTheme();
 
-function getEffectiveTheme() {
-  if (currentTheme === "auto") {
-    return window.matchMedia("(prefers-color-scheme: light)").matches
-      ? "light"
-      : "dark";
-  }
-
-  return currentTheme;
-}
-
 function updateTelegramTheme() {
   if (!tg) return;
 
-  const effectiveTheme = getEffectiveTheme();
-
-  const background = effectiveTheme === "dark"
-    ? "#090d0a"
-    : "#f1f5f0";
+  const backgrounds = {
+    green: "#090f0b",
+    blue: "#090e18",
+    red: "#160b10"
+  };
 
   try {
-    tg.setHeaderColor(background);
-    tg.setBackgroundColor(background);
+    tg.setHeaderColor(backgrounds[currentTheme]);
+    tg.setBackgroundColor(backgrounds[currentTheme]);
   } catch (error) {
     console.warn("Не удалось обновить тему Telegram:", error);
   }
 }
 
 function applyTheme() {
-  const effectiveTheme = getEffectiveTheme();
-
-  document.documentElement.dataset.theme = effectiveTheme;
+  document.documentElement.dataset.theme = currentTheme;
 
   const icon = $("theme-icon");
 
   if (icon) {
-    icon.textContent =
-      currentTheme === "dark" ? "◑" :
-      currentTheme === "light" ? "☀" : "◐";
+    const icons = {
+      green: "🟢",
+      blue: "🔵",
+      red: "🔴"
+    };
+
+    icon.textContent = icons[currentTheme];
   }
 
   document.querySelectorAll("[data-theme-choice]").forEach(button => {
@@ -92,9 +83,7 @@ function applyTheme() {
 }
 
 function setTheme(theme) {
-  if (!["dark", "light", "auto"].includes(theme)) {
-    return;
-  }
+  if (!THEMES.includes(theme)) return;
 
   currentTheme = theme;
 
@@ -107,9 +96,9 @@ function setTheme(theme) {
   applyTheme();
 
   const names = {
-    dark: "Тёмная тема включена",
-    light: "Светлая тема включена",
-    auto: "Автоматическая тема включена"
+    green: "Зелёная тема включена",
+    blue: "Синяя тема включена",
+    red: "Красная тема включена"
   };
 
   showToast(names[theme]);
@@ -122,20 +111,8 @@ document.querySelectorAll("[data-theme-choice]").forEach(button => {
 });
 
 $("theme-cycle")?.addEventListener("click", () => {
-  const themes = ["dark", "light", "auto"];
-
-  const currentIndex = themes.indexOf(currentTheme);
-  const nextTheme = themes[(currentIndex + 1) % themes.length];
-
-  setTheme(nextTheme);
-});
-
-const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: light)");
-
-colorSchemeQuery.addEventListener?.("change", () => {
-  if (currentTheme === "auto") {
-    applyTheme();
-  }
+  const index = THEMES.indexOf(currentTheme);
+  setTheme(THEMES[(index + 1) % THEMES.length]);
 });
 
 applyTheme();
@@ -158,7 +135,6 @@ if (tg) {
 
 function showToast(message) {
   const toast = $("toast");
-
   if (!toast) return;
 
   toast.textContent = message;
@@ -200,7 +176,7 @@ async function apiRequest(path, options = {}) {
     });
   } catch (error) {
     throw new Error(
-      "Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз."
+      "Не удалось связаться с сервером. Проверь интернет."
     );
   }
 
@@ -213,9 +189,7 @@ async function apiRequest(path, options = {}) {
   }
 
   if (!response.ok) {
-    const message =
-      data?.detail ||
-      `Ошибка сервера: ${response.status}`;
+    const message = data?.detail || `Ошибка сервера: ${response.status}`;
 
     if (response.status === 401) {
       throw new Error(
@@ -235,7 +209,7 @@ async function apiRequest(path, options = {}) {
 // ==========================================
 
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, (char) => ({
+  return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -246,8 +220,24 @@ function escapeHTML(value) {
 
 
 // ==========================================
-// ПОЛЬЗОВАТЕЛЬ
+// ПОЛЬЗОВАТЕЛЬ И ПРИВЕТСТВИЕ
 // ==========================================
+
+function getGreeting() {
+  const hour = Number(
+    new Intl.DateTimeFormat("ru-RU", {
+      hour: "numeric",
+      hourCycle: "h23",
+      timeZone: "Asia/Irkutsk"
+    }).format(new Date())
+  );
+
+  if (hour >= 5 && hour < 12) return "Доброе утро";
+  if (hour >= 12 && hour < 18) return "Добрый день";
+  if (hour >= 18 && hour < 23) return "Добрый вечер";
+
+  return "Доброй ночи";
+}
 
 function setupUser(user) {
   state.user = user;
@@ -255,12 +245,24 @@ function setupUser(user) {
   const name = user?.first_name || "Пользователь";
   const firstLetter = name.trim().charAt(0).toUpperCase() || "U";
 
-  $("welcome-name").textContent =
-    `Привет, ${name}. Сегодня — ещё один шанс стать сильнее.`;
+  const welcome = $("welcome-name");
 
-  $("profile-name").textContent = name;
-  $("avatar").textContent = firstLetter;
-  $("profile-avatar").textContent = firstLetter;
+  if (welcome) {
+    welcome.textContent =
+      `${getGreeting()}, ${name}! Сегодня — ещё один шанс стать сильнее.`;
+  }
+
+  if ($("profile-name")) {
+    $("profile-name").textContent = name;
+  }
+
+  if ($("avatar")) {
+    $("avatar").textContent = firstLetter;
+  }
+
+  if ($("profile-avatar")) {
+    $("profile-avatar").textContent = firstLetter;
+  }
 }
 
 
@@ -271,17 +273,62 @@ function setupUser(user) {
 function setupDate() {
   const now = new Date();
 
-  $("date-chip").textContent = new Intl.DateTimeFormat("ru-RU", {
-    day: "numeric",
-    month: "short"
-  }).format(now);
+  const dateOptions = {
+    timeZone: "Asia/Irkutsk"
+  };
 
-  $("today-label").textContent =
-    new Intl.DateTimeFormat("ru-RU", {
-      weekday: "long",
+  if ($("date-chip")) {
+    $("date-chip").textContent = new Intl.DateTimeFormat("ru-RU", {
+      ...dateOptions,
       day: "numeric",
-      month: "long"
-    }).format(now).toUpperCase();
+      month: "short"
+    }).format(now);
+  }
+
+  if ($("today-label")) {
+    $("today-label").textContent =
+      new Intl.DateTimeFormat("ru-RU", {
+        ...dateOptions,
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      }).format(now).toUpperCase();
+  }
+}
+
+function formatTaskDate(value) {
+  if (!value) return "Без срока";
+
+  const taskDate = new Date(`${value}T12:00:00`);
+
+  if (Number.isNaN(taskDate.getTime())) return "Дата не указана";
+
+  return taskDate.toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long"
+  });
+}
+
+function getTaskDateStatus(value, completed) {
+  if (completed) return "Выполнено";
+  if (!value) return "Без срока";
+
+  const today = new Date(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Irkutsk"
+    }).format(new Date()) + "T00:00:00"
+  );
+
+  const taskDate = new Date(`${value}T00:00:00`);
+  const difference = Math.round(
+    (taskDate - today) / 86400000
+  );
+
+  if (difference < 0) return "Просрочено";
+  if (difference === 0) return "Сегодня";
+  if (difference === 1) return "Завтра";
+
+  return formatTaskDate(value);
 }
 
 
@@ -290,17 +337,12 @@ function setupDate() {
 // ==========================================
 
 function updateXP() {
-  $("level-number").textContent = "—";
-  $("xp-total").textContent = "—";
-  $("xp-current").textContent = "Система опыта";
-  $("xp-next").textContent = "Скоро появится";
-  $("xp-progress").style.width = "0%";
-
-  const profileXP = $("profile-xp");
-
-  if (profileXP) {
-    profileXP.textContent = "—";
-  }
+  if ($("level-number")) $("level-number").textContent = "—";
+  if ($("xp-total")) $("xp-total").textContent = "—";
+  if ($("xp-current")) $("xp-current").textContent = "Система опыта";
+  if ($("xp-next")) $("xp-next").textContent = "Скоро появится";
+  if ($("xp-progress")) $("xp-progress").style.width = "0%";
+  if ($("profile-xp")) $("profile-xp").textContent = "—";
 }
 
 
@@ -314,10 +356,11 @@ async function loadData() {
   state.loading = true;
 
   try {
-    const [user, goals, habits, progress] = await Promise.all([
+    const [user, goals, habits, tasks, progress] = await Promise.all([
       apiRequest("/api/me"),
       apiRequest("/api/goals"),
       apiRequest("/api/habits"),
+      apiRequest("/api/tasks"),
       apiRequest("/api/progress")
     ]);
 
@@ -336,11 +379,19 @@ async function loadData() {
       streak: Number(habit.streak || 0)
     }));
 
+    state.tasks = tasks.map(task => ({
+      id: task.id,
+      title: task.title,
+      due_date: task.due_date,
+      done: Boolean(task.completed)
+    }));
+
     state.progress = progress;
 
     setupUser(user);
     renderGoals();
     renderHabits();
+    renderTasks();
     updateXP();
 
   } catch (error) {
@@ -358,9 +409,11 @@ async function loadData() {
 
 function renderGoals() {
   const container = $("goals-list");
+  if (!container) return;
 
-  $("goal-total").textContent =
-    `${state.goals.length} целей`;
+  if ($("goal-total")) {
+    $("goal-total").textContent = `${state.goals.length} целей`;
+  }
 
   if (!state.goals.length) {
     container.innerHTML = `
@@ -379,9 +432,7 @@ function renderGoals() {
           data-action="goal-toggle"
           data-id="${escapeHTML(goal.id)}"
           aria-label="${goal.done ? "Отменить выполнение" : "Выполнить цель"}"
-        >
-          ${goal.done ? "✓" : ""}
-        </button>
+        >${goal.done ? "✓" : ""}</button>
 
         <div class="task-info">
           <strong>${escapeHTML(goal.title)}</strong>
@@ -425,9 +476,7 @@ function renderHabits() {
         data-id="${escapeHTML(habit.id)}"
         ${habit.done ? "disabled" : ""}
         aria-label="Отметить выполнение"
-      >
-        ${habit.done ? "✓" : ""}
-      </button>
+      >${habit.done ? "✓" : ""}</button>
 
       <div class="task-info">
         <strong>${escapeHTML(habit.title)}</strong>
@@ -453,31 +502,137 @@ function renderHabits() {
     </div>
   `;
 
-  if (!state.habits.length) {
-    container.innerHTML = `
-      <div class="task-item">
-        <div class="task-info">
-          <strong>Пока нет привычек</strong>
-          <small>Добавь первое ежедневное действие.</small>
+  if (container) {
+    if (!state.habits.length) {
+      container.innerHTML = `
+        <div class="task-item">
+          <div class="task-info">
+            <strong>Пока нет привычек</strong>
+            <small>Добавь первое ежедневное действие.</small>
+          </div>
         </div>
-      </div>
-    `;
+      `;
+    } else {
+      container.innerHTML =
+        state.habits.map(habit => habitMarkup(habit)).join("");
+    }
+  }
 
-    homeContainer.innerHTML = `
-      <div class="task-item">
-        <div class="task-info">
-          <strong>Добавь первую привычку</strong>
+  if (homeContainer) {
+    if (!state.habits.length) {
+      homeContainer.innerHTML = `
+        <div class="task-item">
+          <div class="task-info">
+            <strong>Добавь первую привычку</strong>
+          </div>
         </div>
-      </div>
-    `;
-  } else {
-    container.innerHTML =
-      state.habits.map(habit => habitMarkup(habit)).join("");
+      `;
+    } else {
+      homeContainer.innerHTML =
+        state.habits.slice(0, 3)
+          .map(habit => habitMarkup(habit, true))
+          .join("");
+    }
+  }
 
-    homeContainer.innerHTML =
-      state.habits.slice(0, 3)
-        .map(habit => habitMarkup(habit, true))
+  updateStats();
+}
+
+
+// ==========================================
+// ЗАДАЧИ
+// ==========================================
+
+function taskMarkup(task, compact = false) {
+  const status = getTaskDateStatus(task.due_date, task.done);
+
+  return `
+    <div class="task-item ${task.done ? "completed" : ""} task-entry">
+      <button
+        class="task-check ${task.done ? "done" : ""}"
+        data-action="task-toggle"
+        data-id="${escapeHTML(task.id)}"
+        aria-label="${task.done ? "Отменить выполнение" : "Выполнить задачу"}"
+      >${task.done ? "✓" : ""}</button>
+
+      <div class="task-info">
+        <strong>${escapeHTML(task.title)}</strong>
+        <small class="task-due ${status === "Просрочено" ? "overdue" : ""}">
+          ${escapeHTML(status)}
+          ${task.due_date && !task.done
+            ? ` · ${escapeHTML(formatTaskDate(task.due_date))}`
+            : ""}
+        </small>
+      </div>
+
+      ${compact ? "" : `
+        <button
+          class="delete-button"
+          data-action="task-edit"
+          data-id="${escapeHTML(task.id)}"
+          aria-label="Изменить задачу"
+        >✎</button>
+
+        <button
+          class="delete-button"
+          data-action="task-delete"
+          data-id="${escapeHTML(task.id)}"
+          aria-label="Удалить задачу"
+        >×</button>
+      `}
+    </div>
+  `;
+}
+
+function renderTasks() {
+  const container = $("tasks-list");
+  const homeContainer = $("home-tasks");
+
+  const activeTasks = state.tasks.filter(task => !task.done);
+  const completedTasks = state.tasks.filter(task => task.done);
+
+  const sortedTasks = [
+    ...activeTasks,
+    ...completedTasks
+  ];
+
+  if ($("task-total")) {
+    $("task-total").textContent = `${state.tasks.length} задач`;
+  }
+
+  if (container) {
+    if (!sortedTasks.length) {
+      container.innerHTML = `
+        <div class="task-item">
+          <div class="task-info">
+            <strong>Пока нет задач</strong>
+            <small>Добавь первое дело, которое нужно выполнить.</small>
+          </div>
+        </div>
+      `;
+    } else {
+      container.innerHTML = sortedTasks
+        .map(task => taskMarkup(task))
         .join("");
+    }
+  }
+
+  if (homeContainer) {
+    if (!activeTasks.length) {
+      homeContainer.innerHTML = `
+        <div class="task-item">
+          <div class="task-info">
+            <strong>Все задачи выполнены!</strong>
+            <small>Отличная работа. Можно двигаться дальше.</small>
+          </div>
+        </div>
+      `;
+    } else {
+      homeContainer.innerHTML = activeTasks
+        .slice(0, 3)
+        .map(task => taskMarkup(task, true))
+        .join("");
+    }
   }
 
   updateStats();
@@ -495,14 +650,23 @@ function updateStats() {
   const completedHabits =
     state.habits.filter(habit => habit.done).length;
 
-  $("goals-count").textContent =
-    `${completedGoals}/${state.goals.length}`;
+  if ($("goals-count")) {
+    $("goals-count").textContent =
+      `${completedGoals}/${state.goals.length}`;
+  }
 
-  $("habits-count").textContent =
-    `${completedHabits}/${state.habits.length}`;
+  if ($("habits-count")) {
+    $("habits-count").textContent =
+      `${completedHabits}/${state.habits.length}`;
+  }
 
-  $("habit-done-big").textContent = completedHabits;
-  $("habit-total-big").textContent = state.habits.length;
+  if ($("habit-done-big")) {
+    $("habit-done-big").textContent = completedHabits;
+  }
+
+  if ($("habit-total-big")) {
+    $("habit-total-big").textContent = state.habits.length;
+  }
 
   const goalPercent = state.goals.length
     ? completedGoals / state.goals.length
@@ -516,7 +680,20 @@ function updateStats() {
     ((goalPercent + habitPercent) / 2) * 100
   );
 
-  $("week-count").textContent = `${productivity}%`;
+  if ($("week-count")) {
+    $("week-count").textContent = `${productivity}%`;
+  }
+
+  if ($("streak-count")) {
+    const maxStreak = state.habits.reduce(
+      (max, habit) => Math.max(max, habit.streak || 0),
+      0
+    );
+
+    $("streak-count").textContent = maxStreak
+      ? `${maxStreak} дн.`
+      : "0";
+  }
 }
 
 
@@ -560,7 +737,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
 // ДОБАВЛЕНИЕ ЦЕЛИ
 // ==========================================
 
-$("goal-form").addEventListener("submit", async (event) => {
+$("goal-form")?.addEventListener("submit", async event => {
   event.preventDefault();
 
   const input = $("goal-input");
@@ -595,7 +772,7 @@ $("goal-form").addEventListener("submit", async (event) => {
 // ДОБАВЛЕНИЕ ПРИВЫЧКИ
 // ==========================================
 
-$("habit-form").addEventListener("submit", async (event) => {
+$("habit-form")?.addEventListener("submit", async event => {
   event.preventDefault();
 
   const input = $("habit-input");
@@ -628,10 +805,53 @@ $("habit-form").addEventListener("submit", async (event) => {
 
 
 // ==========================================
-// ДЕЙСТВИЯ С ЦЕЛЯМИ И ПРИВЫЧКАМИ
+// ДОБАВЛЕНИЕ ЗАДАЧИ
 // ==========================================
 
-document.addEventListener("click", async (event) => {
+$("task-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const input = $("task-input");
+  const dateInput = $("task-date");
+
+  const title = input?.value.trim();
+  const dueDate = dateInput?.value || null;
+
+  if (!title) return;
+
+  try {
+    const task = await apiRequest("/api/tasks", {
+      method: "POST",
+      body: JSON.stringify({
+        title,
+        due_date: dueDate
+      })
+    });
+
+    state.tasks.push({
+      id: task.id,
+      title: task.title,
+      due_date: task.due_date,
+      done: Boolean(task.completed)
+    });
+
+    input.value = "";
+    if (dateInput) dateInput.value = "";
+
+    renderTasks();
+    showToast("Задача сохранена!");
+
+  } catch (error) {
+    showToast(error.message);
+  }
+});
+
+
+// ==========================================
+// ДЕЙСТВИЯ С ЦЕЛЯМИ, ПРИВЫЧКАМИ И ЗАДАЧАМИ
+// ==========================================
+
+document.addEventListener("click", async event => {
   const button = event.target.closest("[data-action]");
 
   if (!button || button.disabled) return;
@@ -647,7 +867,6 @@ document.addEventListener("click", async (event) => {
 
     if (action === "goal-toggle") {
       const goal = state.goals.find(item => item.id === id);
-
       if (!goal) return;
 
       const updated = await apiRequest(`/api/goals/${id}`, {
@@ -660,26 +879,17 @@ document.addEventListener("click", async (event) => {
       goal.done = Boolean(updated.completed);
 
       renderGoals();
-
-      showToast(
-        goal.done
-          ? "Цель выполнена!"
-          : "Выполнение отменено"
-      );
+      showToast(goal.done ? "Цель выполнена!" : "Выполнение отменено");
     }
 
 
-    // ИЗМЕНЕНИЕ НАЗВАНИЯ ЦЕЛИ
+    // ИЗМЕНЕНИЕ ЦЕЛИ
 
     if (action === "goal-edit") {
       const goal = state.goals.find(item => item.id === id);
-
       if (!goal) return;
 
-      const newTitle = window.prompt(
-        "Новое название цели:",
-        goal.title
-      );
+      const newTitle = window.prompt("Новое название цели:", goal.title);
 
       if (newTitle === null) return;
 
@@ -705,11 +915,7 @@ document.addEventListener("click", async (event) => {
     // УДАЛЕНИЕ ЦЕЛИ
 
     if (action === "goal-delete") {
-      const confirmed = window.confirm(
-        "Удалить эту цель?"
-      );
-
-      if (!confirmed) return;
+      if (!window.confirm("Удалить эту цель?")) return;
 
       await apiRequest(`/api/goals/${id}`, {
         method: "DELETE"
@@ -745,11 +951,7 @@ document.addEventListener("click", async (event) => {
     // УДАЛЕНИЕ ПРИВЫЧКИ
 
     if (action === "habit-delete") {
-      const confirmed = window.confirm(
-        "Удалить эту привычку?"
-      );
-
-      if (!confirmed) return;
+      if (!window.confirm("Удалить эту привычку?")) return;
 
       await apiRequest(`/api/habits/${id}`, {
         method: "DELETE"
@@ -759,6 +961,98 @@ document.addEventListener("click", async (event) => {
 
       renderHabits();
       showToast("Привычка удалена");
+    }
+
+
+    // ВЫПОЛНЕНИЕ / ОТМЕНА ЗАДАЧИ
+
+    if (action === "task-toggle") {
+      const task = state.tasks.find(item => item.id === id);
+      if (!task) return;
+
+      const updated = await apiRequest(`/api/tasks/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          completed: !task.done
+        })
+      });
+
+      task.done = Boolean(updated.completed);
+
+      renderTasks();
+
+      showToast(
+        task.done ? "Задача выполнена!" : "Задача снова активна"
+      );
+    }
+
+
+    // ИЗМЕНЕНИЕ ЗАДАЧИ
+
+    if (action === "task-edit") {
+      const task = state.tasks.find(item => item.id === id);
+      if (!task) return;
+
+      const newTitle = window.prompt(
+        "Новое название задачи:",
+        task.title
+      );
+
+      if (newTitle === null) return;
+
+      const title = newTitle.trim();
+
+      if (!title) {
+        showToast("Название не может быть пустым");
+        return;
+      }
+
+      const newDate = window.prompt(
+        "Дата выполнения в формате ГГГГ-ММ-ДД. Оставь пустым, если срок не нужен:",
+        task.due_date || ""
+      );
+
+      if (newDate === null) return;
+
+      const dueDate = newDate.trim();
+
+      if (
+        dueDate &&
+        !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)
+      ) {
+        showToast("Используй формат даты ГГГГ-ММ-ДД");
+        return;
+      }
+
+      const updated = await apiRequest(`/api/tasks/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          title,
+          due_date: dueDate || null
+        })
+      });
+
+      task.title = updated.title;
+      task.due_date = updated.due_date;
+
+      renderTasks();
+      showToast("Задача изменена");
+    }
+
+
+    // УДАЛЕНИЕ ЗАДАЧИ
+
+    if (action === "task-delete") {
+      if (!window.confirm("Удалить эту задачу?")) return;
+
+      await apiRequest(`/api/tasks/${id}`, {
+        method: "DELETE"
+      });
+
+      state.tasks = state.tasks.filter(item => item.id !== id);
+
+      renderTasks();
+      showToast("Задача удалена");
     }
 
     if (tg?.HapticFeedback) {
@@ -784,7 +1078,7 @@ async function init() {
   const params = new URLSearchParams(window.location.search);
   const startPage = params.get("page");
 
-  if (["home", "goals", "habits", "profile"].includes(startPage)) {
+  if (["home", "goals", "habits", "tasks", "profile"].includes(startPage)) {
     switchPage(startPage);
   }
 
