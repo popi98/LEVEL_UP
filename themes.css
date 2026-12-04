@@ -1,0 +1,195 @@
+
+/* ==========================================
+   LEVEL UP — THREE DARK COLOR THEMES
+   ========================================== */
+
+/* DARK GREEN */
+:root[data-theme="green"] {
+  color-scheme: dark;
+  --bg: #090f0c;
+  --bg-soft: #101b14;
+  --surface: rgba(21, 36, 27, .88);
+  --surface-2: #17271d;
+  --surface-3: #213629;
+  --border: rgba(91, 220, 145, .18);
+  --border-soft: rgba(255, 255, 255, .07);
+  --green: #55d68b;
+  --green-dark: #26965b;
+  --text: #f0f7f2;
+  --muted: #91a397;
+  --danger: #ff7777;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .24);
+  --accent-light: #9af0b9;
+  --accent-contrast: #092015;
+  --accent-rgb: 85, 214, 139;
+}
+
+/* DARK BLUE */
+:root[data-theme="blue"] {
+  color-scheme: dark;
+  --bg: #080e19;
+  --bg-soft: #101a2b;
+  --surface: rgba(20, 34, 55, .90);
+  --surface-2: #172740;
+  --surface-3: #223957;
+  --border: rgba(86, 157, 255, .20);
+  --border-soft: rgba(255, 255, 255, .07);
+  --green: #66aaff;
+  --green-dark: #347bd5;
+  --text: #f0f5ff;
+  --muted: #91a1bb;
+  --danger: #ff7777;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+  --accent-light: #a9d0ff;
+  --accent-contrast: #0a1930;
+  --accent-rgb: 102, 170, 255;
+}
+
+/* DARK RED */
+:root[data-theme="red"] {
+  color-scheme: dark;
+  --bg: #140a0d;
+  --bg-soft: #211115;
+  --surface: rgba(47, 24, 30, .90);
+  --surface-2: #321b22;
+  --surface-3: #47252f;
+  --border: rgba(235, 91, 111, .20);
+  --border-soft: rgba(255, 255, 255, .07);
+  --green: #ed6878;
+  --green-dark: #b83c50;
+  --text: #fff1f2;
+  --muted: #b49a9f;
+  --danger: #ff8b8b;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .30);
+  --accent-light: #ffadb6;
+  --accent-contrast: #2b0d13;
+  --accent-rgb: 237, 104, 120;
+}
+
+/* GENERAL BACKGROUNDS */
+body {
+  background:
+    radial-gradient(
+      ellipse at 85% 0%,
+      rgba(var(--accent-rgb), .13),
+      transparent 34rem
+    ),
+    radial-gradient(
+      ellipse at 0% 60%,
+      rgba(var(--accent-rgb), .06),
+      transparent 30rem
+    ),
+    var(--bg);
+}
+
+.brand-mark,
+.avatar,
+.profile-avatar,
+.add-button {
+  background: linear-gradient(
+    145deg,
+    var(--accent-light),
+    var(--green-dark)
+  );
+  color: var(--accent-contrast);
+}
+
+.brand-mark {
+  box-shadow: 0 0 22px rgba(var(--accent-rgb), .22);
+}
+
+.avatar,
+.profile-avatar {
+  box-shadow: 0 0 22px rgba(var(--accent-rgb), .16);
+}
+
+/* MAIN LEVEL CARD */
+.level-card {
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(var(--accent-rgb), .17),
+      transparent 48%
+    ),
+    linear-gradient(135deg, var(--surface-2), var(--bg-soft));
+}
+
+/* PROGRESS */
+.progress-fill {
+  background: linear-gradient(
+    90deg,
+    var(--green-dark),
+    var(--accent-light)
+  );
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), .35);
+}
+
+/* BUTTONS */
+.add-button {
+  box-shadow: 0 5px 18px rgba(var(--accent-rgb), .18);
+}
+
+.add-form input:focus {
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .10);
+}
+
+/* TASKS */
+.task-check.done {
+  box-shadow: 0 0 13px rgba(var(--accent-rgb), .22);
+}
+
+.delete-button:active {
+  color: var(--green);
+}
+
+/* DECORATIVE CARDS */
+.quote-card,
+.habit-summary,
+.profile-card {
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(var(--accent-rgb), .12),
+      transparent 70%
+    ),
+    var(--surface);
+}
+
+/* NAVIGATION */
+.nav-item.active {
+  background: rgba(var(--accent-rgb), .08);
+}
+
+.nav-item.active span {
+  text-shadow: 0 0 14px rgba(var(--accent-rgb), .35);
+}
+
+/* THEME SELECTOR */
+.theme-option.active {
+  border-color: var(--green);
+  background: var(--surface-3);
+  color: var(--green);
+  box-shadow: 0 0 17px rgba(var(--accent-rgb), .12);
+}
+
+/* ICONS AND ACCENTS */
+.stat-icon,
+.settings-icon,
+.notice-icon,
+.feature-status,
+.quote-author,
+.quote-mark,
+.text-button,
+.task-meta {
+  color: var(--green);
+}
+
+/* TELEGRAM SAFE AREA */
+html {
+  background: var(--bg);
+}
+
+.bottom-nav {
+  background: var(--surface);
+}
+
