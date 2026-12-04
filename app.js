@@ -1,3 +1,8 @@
+// ==========================================
+// LEVEL UP — FRONTEND + SUPABASE API
+// ==========================================
+
+const API_BASE = "https://level-up-api-wotb.onrender.com";
 
 const tg = window.Telegram?.WebApp;
 
@@ -9,25 +14,99 @@ if (tg) {
 }
 
 const state = {
-  xp: 120,
-  level: 1,
-  goals: [
-    { id: 1, title: "Прочитать 12 книг", done: true },
-    { id: 2, title: "Начать регулярно тренироваться", done: true },
-    { id: 3, title: "Создать свой проект", done: false },
-    { id: 4, title: "Изучать программирование", done: false }
-  ],
-  habits: [
-    { id: 1, title: "Читать 30 минут", done: true, streak: 3 },
-    { id: 2, title: "Тренироваться", done: false, streak: 2 },
-    { id: 3, title: "Учиться 90 минут", done: false, streak: 1 }
-  ]
+  user: null,
+  goals: [],
+  habits: [],
+  progress: null,
+  loading: false
 };
 
-let nextId = 5;
 let toastTimer;
 
 const $ = (id) => document.getElementById(id);
+
+
+// ==========================================
+// УВЕДОМЛЕНИЯ
+// ==========================================
+
+function showToast(message) {
+  const toast = $("toast");
+
+  if (!toast) return;
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2500);
+}
+
+
+// ==========================================
+// ЗАПРОСЫ К API
+// ==========================================
+
+async function apiRequest(path, options = {}) {
+  const initData = tg?.initData;
+
+  if (!initData) {
+    throw new Error(
+      "Открой LEVEL UP через Telegram, чтобы авторизоваться."
+    );
+  }
+
+  const headers = {
+    "Content-Type": "application/json",
+    "X-Telegram-Init-Data": initData,
+    ...options.headers
+  };
+
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers
+    });
+  } catch (error) {
+    throw new Error(
+      "Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз."
+    );
+  }
+
+  let data = null;
+
+  try {
+    data = await response.json();
+  } catch (error) {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const message =
+      data?.detail ||
+      `Ошибка сервера: ${response.status}`;
+
+    if (response.status === 401) {
+      throw new Error(
+        "Авторизация Telegram не прошла. Закрой Mini App и открой его заново."
+      );
+    }
+
+    throw new Error(message);
+  }
+
+  return data;
+}
+
+
+// ==========================================
+// БЕЗОПАСНОЕ ОТОБРАЖЕНИЕ ТЕКСТА
+// ==========================================
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -39,78 +118,165 @@ function escapeHTML(value) {
   })[char]);
 }
 
-function showToast(message) {
-  const toast = $("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
-}
 
-function getUserName() {
-  const user = tg?.initDataUnsafe?.user;
-  return user?.first_name || "Пользователь";
-}
+// ==========================================
+// ПОЛЬЗОВАТЕЛЬ
+// ==========================================
 
-function setupUser() {
-  const name = getUserName();
+function setupUser(user) {
+  state.user = user;
+
+  const name = user?.first_name || "Пользователь";
   const firstLetter = name.trim().charAt(0).toUpperCase() || "U";
 
-  $("welcome-name").textContent = `Привет, ${name}. Сегодня — ещё один шанс стать сильнее.`;
+  $("welcome-name").textContent =
+    `Привет, ${name}. Сегодня — ещё один шанс стать сильнее.`;
+
   $("profile-name").textContent = name;
   $("avatar").textContent = firstLetter;
   $("profile-avatar").textContent = firstLetter;
 }
 
+
+// ==========================================
+// ДАТА
+// ==========================================
+
 function setupDate() {
   const now = new Date();
+
   $("date-chip").textContent = new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "short"
   }).format(now);
 
-  $("today-label").textContent = new Intl.DateTimeFormat("ru-RU", {
-    weekday: "long",
-    day: "numeric",
-    month: "long"
-  }).format(now).toUpperCase();
+  $("today-label").textContent =
+    new Intl.DateTimeFormat("ru-RU", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    }).format(now).toUpperCase();
 }
+
+
+// ==========================================
+// XP — ПОКА НЕ ПОДКЛЮЧЁН К БАЗЕ
+// ==========================================
 
 function updateXP() {
-  const level = Math.floor(state.xp / 200) + 1;
-  const xpInLevel = state.xp % 200;
-  const nextLevelXP = 200 - xpInLevel;
+  const xp = 0;
+  const level = 1;
 
-  state.level = level;
+  $("level-number").textContent = "01";
+  $("xp-total").textContent = xp;
+  $("xp-current").textContent = "0 / 200 XP";
+  $("xp-next").textContent = "Система опыта появится позже";
+  $("xp-progress").style.width = "0%";
 
-  $("level-number").textContent = String(level).padStart(2, "0");
-  $("xp-total").textContent = state.xp;
-  $("xp-current").textContent = `${xpInLevel} / 200 XP`;
-  $("xp-next").textContent = `До уровня ${level + 1}: ${nextLevelXP} XP`;
-  $("xp-progress").style.width = `${(xpInLevel / 200) * 100}%`;
-  $("profile-xp").textContent = `${state.xp} XP`;
+  const profileXP = $("profile-xp");
+
+  if (profileXP) {
+    profileXP.textContent = "0 XP";
+  }
 }
+
+
+// ==========================================
+// ЗАГРУЗКА ДАННЫХ
+// ==========================================
+
+async function loadData() {
+  if (state.loading) return;
+
+  state.loading = true;
+
+  try {
+    const [user, goals, habits, progress] = await Promise.all([
+      apiRequest("/api/me"),
+      apiRequest("/api/goals"),
+      apiRequest("/api/habits"),
+      apiRequest("/api/progress")
+    ]);
+
+    state.user = user;
+    state.goals = goals.map(goal => ({
+      id: goal.id,
+      title: goal.title,
+      done: Boolean(goal.completed)
+    }));
+
+    state.habits = habits.map(habit => ({
+      id: habit.id,
+      title: habit.title,
+      done: Boolean(habit.completed_today),
+      streak: Number(habit.streak || 0)
+    }));
+
+    state.progress = progress;
+
+    setupUser(user);
+    renderGoals();
+    renderHabits();
+    updateXP();
+
+  } catch (error) {
+    console.error("Ошибка загрузки LEVEL UP:", error);
+    showToast(error.message || "Не удалось загрузить данные.");
+  } finally {
+    state.loading = false;
+  }
+}
+
+
+// ==========================================
+// ЦЕЛИ
+// ==========================================
 
 function renderGoals() {
   const container = $("goals-list");
-  $("goal-total").textContent = `${state.goals.length} целей`;
+
+  $("goal-total").textContent =
+    `${state.goals.length} целей`;
 
   if (!state.goals.length) {
-    container.innerHTML = '<div class="task-item"><div class="task-info"><strong>Пока нет целей</strong><small>Добавь свою первую цель ниже.</small></div></div>';
+    container.innerHTML = `
+      <div class="task-item">
+        <div class="task-info">
+          <strong>Пока нет целей</strong>
+          <small>Добавь свою первую цель ниже.</small>
+        </div>
+      </div>
+    `;
   } else {
     container.innerHTML = state.goals.map(goal => `
       <div class="task-item ${goal.done ? "completed" : ""}">
-        <button class="task-check ${goal.done ? "done" : ""}"
-          data-action="goal-toggle" data-id="${goal.id}"
-          aria-label="${goal.done ? "Отменить выполнение" : "Выполнить цель"}">
+        <button
+          class="task-check ${goal.done ? "done" : ""}"
+          data-action="goal-toggle"
+          data-id="${goal.id}"
+          aria-label="${goal.done ? "Отменить выполнение" : "Выполнить цель"}"
+        >
           ${goal.done ? "✓" : ""}
         </button>
+
         <div class="task-info">
           <strong>${escapeHTML(goal.title)}</strong>
           <small>${goal.done ? "Цель выполнена" : "В процессе"}</small>
         </div>
-        <span class="task-meta">${goal.done ? "DONE" : "+20 XP"}</span>
-        <button class="delete-button" data-action="goal-delete" data-id="${goal.id}" aria-label="Удалить цель">×</button>
+
+        <button
+          class="delete-button"
+          data-action="goal-edit"
+          data-id="${goal.id}"
+          aria-label="Изменить цель"
+        >✎</button>
+
+        <button
+          class="delete-button"
+          data-action="goal-delete"
+          data-id="${goal.id}"
+          aria-label="Удалить цель"
+        >×</button>
       </div>
     `).join("");
   }
@@ -118,78 +284,159 @@ function renderGoals() {
   updateStats();
 }
 
+
+// ==========================================
+// ПРИВЫЧКИ
+// ==========================================
+
 function renderHabits() {
   const container = $("habits-list");
   const homeContainer = $("home-habits");
 
   const habitMarkup = (habit, compact = false) => `
     <div class="task-item ${habit.done ? "completed" : ""}">
-      <button class="task-check ${habit.done ? "done" : ""}"
-        data-action="habit-toggle" data-id="${habit.id}"
-        aria-label="${habit.done ? "Отменить выполнение" : "Отметить выполнение"}">
+      <button
+        class="task-check ${habit.done ? "done" : ""}"
+        data-action="habit-toggle"
+        data-id="${habit.id}"
+        ${habit.done ? "disabled" : ""}
+        aria-label="Отметить выполнение"
+      >
         ${habit.done ? "✓" : ""}
       </button>
+
       <div class="task-info">
         <strong>${escapeHTML(habit.title)}</strong>
-        <small>${habit.done ? "Выполнено сегодня" : `🔥 Серия: ${habit.streak} дн.`}</small>
+        <small>
+          ${habit.done
+            ? "Выполнено сегодня"
+            : `🔥 Серия: ${habit.streak} дн.`}
+        </small>
       </div>
-      ${compact ? "" : `<span class="task-meta">${habit.done ? "DONE" : "+10 XP"}</span>
-      <button class="delete-button" data-action="habit-delete" data-id="${habit.id}" aria-label="Удалить привычку">×</button>`}
+
+      ${compact ? "" : `
+        <span class="task-meta">
+          ${habit.done ? "DONE" : "ВЫПОЛНИТЬ"}
+        </span>
+
+        <button
+          class="delete-button"
+          data-action="habit-delete"
+          data-id="${habit.id}"
+          aria-label="Удалить привычку"
+        >×</button>
+      `}
     </div>
   `;
 
   if (!state.habits.length) {
-    container.innerHTML = '<div class="task-item"><div class="task-info"><strong>Пока нет привычек</strong><small>Добавь первое ежедневное действие.</small></div></div>';
-    homeContainer.innerHTML = '<div class="task-item"><div class="task-info"><strong>Добавь первую привычку</strong></div></div>';
+    container.innerHTML = `
+      <div class="task-item">
+        <div class="task-info">
+          <strong>Пока нет привычек</strong>
+          <small>Добавь первое ежедневное действие.</small>
+        </div>
+      </div>
+    `;
+
+    homeContainer.innerHTML = `
+      <div class="task-item">
+        <div class="task-info">
+          <strong>Добавь первую привычку</strong>
+        </div>
+      </div>
+    `;
   } else {
-    container.innerHTML = state.habits.map(h => habitMarkup(h)).join("");
-    homeContainer.innerHTML = state.habits.slice(0, 3).map(h => habitMarkup(h, true)).join("");
+    container.innerHTML =
+      state.habits.map(habit => habitMarkup(habit)).join("");
+
+    homeContainer.innerHTML =
+      state.habits.slice(0, 3)
+        .map(habit => habitMarkup(habit, true))
+        .join("");
   }
 
   updateStats();
 }
 
-function updateStats() {
-  const completedGoals = state.goals.filter(g => g.done).length;
-  const completedHabits = state.habits.filter(h => h.done).length;
 
-  $("goals-count").textContent = `${completedGoals}/${state.goals.length}`;
-  $("habits-count").textContent = `${completedHabits}/${state.habits.length}`;
+// ==========================================
+// СТАТИСТИКА
+// ==========================================
+
+function updateStats() {
+  const completedGoals =
+    state.goals.filter(goal => goal.done).length;
+
+  const completedHabits =
+    state.habits.filter(habit => habit.done).length;
+
+  $("goals-count").textContent =
+    `${completedGoals}/${state.goals.length}`;
+
+  $("habits-count").textContent =
+    `${completedHabits}/${state.habits.length}`;
+
   $("habit-done-big").textContent = completedHabits;
   $("habit-total-big").textContent = state.habits.length;
 
   const goalPercent = state.goals.length
     ? completedGoals / state.goals.length
     : 0;
+
   const habitPercent = state.habits.length
     ? completedHabits / state.habits.length
     : 0;
 
-  const productivity = Math.round(((goalPercent + habitPercent) / 2) * 100);
+  const productivity = Math.round(
+    ((goalPercent + habitPercent) / 2) * 100
+  );
+
   $("week-count").textContent = `${productivity}%`;
 }
 
+
+// ==========================================
+// ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ
+// ==========================================
+
 function switchPage(pageName) {
   document.querySelectorAll(".page").forEach(page => {
-    page.classList.toggle("active", page.id === `page-${pageName}`);
+    page.classList.toggle(
+      "active",
+      page.id === `page-${pageName}`
+    );
   });
 
   document.querySelectorAll(".nav-item").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === pageName);
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageName
+    );
   });
 
   if (tg?.HapticFeedback) {
     tg.HapticFeedback.selectionChanged();
   }
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => switchPage(button.dataset.page));
+  button.addEventListener("click", () => {
+    switchPage(button.dataset.page);
+  });
 });
 
-$("goal-form").addEventListener("submit", (event) => {
+
+// ==========================================
+// ДОБАВЛЕНИЕ ЦЕЛИ
+// ==========================================
+
+$("goal-form").addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const input = $("goal-input");
@@ -197,13 +444,34 @@ $("goal-form").addEventListener("submit", (event) => {
 
   if (!title) return;
 
-  state.goals.push({ id: nextId++, title, done: false });
-  input.value = "";
-  renderGoals();
-  showToast("Новая цель добавлена!");
+  try {
+    const goal = await apiRequest("/api/goals", {
+      method: "POST",
+      body: JSON.stringify({ title })
+    });
+
+    state.goals.unshift({
+      id: goal.id,
+      title: goal.title,
+      done: Boolean(goal.completed)
+    });
+
+    input.value = "";
+
+    renderGoals();
+    showToast("Новая цель сохранена!");
+
+  } catch (error) {
+    showToast(error.message);
+  }
 });
 
-$("habit-form").addEventListener("submit", (event) => {
+
+// ==========================================
+// ДОБАВЛЕНИЕ ПРИВЫЧКИ
+// ==========================================
+
+$("habit-form").addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const input = $("habit-input");
@@ -211,85 +479,178 @@ $("habit-form").addEventListener("submit", (event) => {
 
   if (!title) return;
 
-  state.habits.push({
-    id: nextId++,
-    title,
-    done: false,
-    streak: 0
-  });
+  try {
+    const habit = await apiRequest("/api/habits", {
+      method: "POST",
+      body: JSON.stringify({ title })
+    });
 
-  input.value = "";
-  renderHabits();
-  showToast("Новая привычка добавлена!");
+    state.habits.unshift({
+      id: habit.id,
+      title: habit.title,
+      done: false,
+      streak: 0
+    });
+
+    input.value = "";
+
+    renderHabits();
+    showToast("Новая привычка сохранена!");
+
+  } catch (error) {
+    showToast(error.message);
+  }
 });
 
-document.addEventListener("click", (event) => {
+
+// ==========================================
+// ДЕЙСТВИЯ С ЦЕЛЯМИ И ПРИВЫЧКАМИ
+// ==========================================
+
+document.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-action]");
-  if (!button) return;
+
+  if (!button || button.disabled) return;
 
   const id = Number(button.dataset.id);
   const action = button.dataset.action;
 
-  if (action === "goal-toggle") {
-    const goal = state.goals.find(item => item.id === id);
-    if (!goal) return;
+  button.disabled = true;
 
-    goal.done = !goal.done;
-    if (goal.done) {
-      state.xp += 20;
-      showToast("+20 XP. Отличная работа!");
-    } else {
-      state.xp = Math.max(0, state.xp - 20);
-      showToast("Выполнение цели отменено");
+  try {
+
+    // ВЫПОЛНЕНИЕ / ОТМЕНА ЦЕЛИ
+    if (action === "goal-toggle") {
+      const goal = state.goals.find(item => item.id === id);
+
+      if (!goal) return;
+
+      const updated = await apiRequest(`/api/goals/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          completed: !goal.done
+        })
+      });
+
+      goal.done = Boolean(updated.completed);
+
+      renderGoals();
+
+      showToast(
+        goal.done
+          ? "Цель выполнена!"
+          : "Выполнение отменено"
+      );
     }
 
-    updateXP();
-    renderGoals();
-  }
 
-  if (action === "goal-delete") {
-    state.goals = state.goals.filter(item => item.id !== id);
-    renderGoals();
-    showToast("Цель удалена");
-  }
+    // ИЗМЕНЕНИЕ НАЗВАНИЯ ЦЕЛИ
+    if (action === "goal-edit") {
+      const goal = state.goals.find(item => item.id === id);
 
-  if (action === "habit-toggle") {
-    const habit = state.habits.find(item => item.id === id);
-    if (!habit) return;
+      if (!goal) return;
 
-    habit.done = !habit.done;
+      const newTitle = window.prompt(
+        "Новое название цели:",
+        goal.title
+      );
 
-    if (habit.done) {
-      habit.streak += 1;
-      state.xp += 10;
-      showToast("+10 XP. Привычка выполнена!");
-    } else {
-      habit.streak = Math.max(0, habit.streak - 1);
-      state.xp = Math.max(0, state.xp - 10);
-      showToast("Отметка отменена");
+      if (newTitle === null) return;
+
+      const title = newTitle.trim();
+
+      if (!title) {
+        showToast("Название не может быть пустым");
+        return;
+      }
+
+      const updated = await apiRequest(`/api/goals/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ title })
+      });
+
+      goal.title = updated.title;
+
+      renderGoals();
+      showToast("Название цели изменено");
     }
 
-    updateXP();
-    renderHabits();
-  }
 
-  if (action === "habit-delete") {
-    state.habits = state.habits.filter(item => item.id !== id);
-    renderHabits();
-    showToast("Привычка удалена");
-  }
+    // УДАЛЕНИЕ ЦЕЛИ
+    if (action === "goal-delete") {
+      const confirmed = window.confirm(
+        "Удалить эту цель?"
+      );
 
-  if (tg?.HapticFeedback) {
-    tg.HapticFeedback.impactOccurred("light");
+      if (!confirmed) return;
+
+      await apiRequest(`/api/goals/${id}`, {
+        method: "DELETE"
+      });
+
+      state.goals = state.goals.filter(item => item.id !== id);
+
+      renderGoals();
+      showToast("Цель удалена");
+    }
+
+
+    // ВЫПОЛНЕНИЕ ПРИВЫЧКИ
+    if (action === "habit-toggle") {
+      const habit = state.habits.find(item => item.id === id);
+
+      if (!habit || habit.done) return;
+
+      const result = await apiRequest(
+        `/api/habits/${id}/complete`,
+        { method: "POST" }
+      );
+
+      habit.done = true;
+      habit.streak = Number(result.streak || 0);
+
+      renderHabits();
+      showToast("Привычка выполнена! Отличная работа.");
+    }
+
+
+    // УДАЛЕНИЕ ПРИВЫЧКИ
+    if (action === "habit-delete") {
+      const confirmed = window.confirm(
+        "Удалить эту привычку?"
+      );
+
+      if (!confirmed) return;
+
+      await apiRequest(`/api/habits/${id}`, {
+        method: "DELETE"
+      });
+
+      state.habits = state.habits.filter(item => item.id !== id);
+
+      renderHabits();
+      showToast("Привычка удалена");
+    }
+
+    if (tg?.HapticFeedback) {
+      tg.HapticFeedback.impactOccurred("light");
+    }
+
+  } catch (error) {
+    showToast(error.message || "Не удалось выполнить действие");
+  } finally {
+    button.disabled = false;
   }
 });
 
-function init() {
-  setupUser();
+
+// ==========================================
+// ЗАПУСК
+// ==========================================
+
+async function init() {
   setupDate();
   updateXP();
-  renderGoals();
-  renderHabits();
 
   const params = new URLSearchParams(window.location.search);
   const startPage = params.get("page");
@@ -297,6 +658,8 @@ function init() {
   if (["home", "goals", "habits", "profile"].includes(startPage)) {
     switchPage(startPage);
   }
+
+  await loadData();
 }
 
 init();
