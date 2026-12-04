@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#090d0a">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="dark">
   <title>LEVEL UP — Твой путь к лучшей версии</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,11 +13,15 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes.css">
+
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
+
 <body>
   <div class="app-shell">
 
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
     <header class="topbar">
       <a class="brand" href="#" aria-label="LEVEL UP">
         <span class="brand-mark">L</span>
@@ -24,32 +29,55 @@
       </a>
 
       <div class="topbar-right">
-        <button class="theme-icon-button" id="theme-cycle" type="button" aria-label="Изменить тему">
-          <span id="theme-icon">◐</span>
+        <button
+          class="theme-icon-button"
+          id="theme-cycle"
+          type="button"
+          aria-label="Изменить тему"
+        >
+          <span id="theme-icon">🟢</span>
         </button>
+
         <div class="avatar" id="avatar">U</div>
       </div>
     </header>
 
+
     <main>
 
+      <!-- ================================== -->
       <!-- ГЛАВНАЯ -->
+      <!-- ================================== -->
+
       <section class="page active" id="page-home">
 
         <div class="welcome">
-          <p class="eyebrow" id="today-label">ТВОЙ ПУТЬ НАЧИНАЕТСЯ СЕГОДНЯ</p>
-          <h1>Стань лучше.<br><span class="green">Каждый день.</span></h1>
+          <p class="eyebrow" id="today-label">
+            ТВОЙ ПУТЬ НАЧИНАЕТСЯ СЕГОДНЯ
+          </p>
+
+          <h1>
+            Стань лучше.<br>
+            <span class="green">Каждый день.</span>
+          </h1>
+
           <p class="muted" id="welcome-name">
             Добро пожаловать в LEVEL UP.
           </p>
         </div>
 
+
+        <!-- УРОВЕНЬ И ОПЫТ -->
+
         <div class="level-card">
           <div class="level-top">
             <div>
               <span class="eyebrow">ТВОЁ РАЗВИТИЕ</span>
-              <div class="level-number">LEVEL <strong id="level-number">—</strong></div>
+              <div class="level-number">
+                LEVEL <strong id="level-number">—</strong>
+              </div>
             </div>
+
             <div class="xp-total">
               <strong id="xp-total">—</strong>
               <span>XP</span>
@@ -66,15 +94,20 @@
           </div>
         </div>
 
+
+        <!-- СТАТИСТИКА -->
+
         <div class="section-heading">
           <div>
             <p class="eyebrow">ТВОЯ АКТИВНОСТЬ</p>
             <h2>Сегодня</h2>
           </div>
+
           <span class="date-chip" id="date-chip"></span>
         </div>
 
         <div class="stats-grid">
+
           <article class="stat-card">
             <span class="stat-icon">◎</span>
             <strong id="goals-count">0/0</strong>
@@ -98,38 +131,71 @@
             <strong id="week-count">0%</strong>
             <span>Общий прогресс</span>
           </article>
+
         </div>
+
+
+        <!-- ЗАДАЧИ НА ГЛАВНОЙ -->
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ТВОИ ДЕЛА</p>
+            <h2>Задачи на сегодня</h2>
+          </div>
+
+          <button class="text-button" data-page="tasks" type="button">
+            Все задачи ↗
+          </button>
+        </div>
+
+        <div class="task-list" id="home-tasks"></div>
+
+
+        <!-- ПРИВЫЧКИ НА ГЛАВНОЙ -->
 
         <div class="section-heading">
           <div>
             <p class="eyebrow">НЕ ОСТАНАВЛИВАЙСЯ</p>
-            <h2>На сегодня</h2>
+            <h2>Привычки</h2>
           </div>
-          <button class="text-button" data-page="habits">
+
+          <button class="text-button" data-page="habits" type="button">
             Все привычки ↗
           </button>
         </div>
 
         <div class="task-list" id="home-habits"></div>
 
+
+        <!-- МОТИВАЦИЯ -->
+
         <div class="quote-card">
           <span class="quote-mark">“</span>
+
           <p>
             Ты не обязан быть лучше всех.
             Ты обязан не переставать становиться лучше себя вчерашнего.
           </p>
+
           <span class="quote-author">— LEVEL UP</span>
         </div>
 
       </section>
 
 
+      <!-- ================================== -->
       <!-- ЦЕЛИ -->
+      <!-- ================================== -->
+
       <section class="page" id="page-goals">
 
         <div class="page-intro">
           <p class="eyebrow">ДВИГАЙСЯ К СВОЕМУ</p>
-          <h1>Мои <span class="green">цели.</span></h1>
+
+          <h1>
+            Мои <span class="green">цели.</span>
+          </h1>
+
           <p class="muted">
             Большие результаты начинаются с конкретных действий.
           </p>
@@ -151,7 +217,12 @@
             autocomplete="off"
             required
           >
-          <button class="add-button" type="submit" aria-label="Добавить цель">+</button>
+
+          <button
+            class="add-button"
+            type="submit"
+            aria-label="Добавить цель"
+          >+</button>
         </form>
 
         <p class="form-hint">
@@ -161,12 +232,19 @@
       </section>
 
 
+      <!-- ================================== -->
       <!-- ПРИВЫЧКИ -->
+      <!-- ================================== -->
+
       <section class="page" id="page-habits">
 
         <div class="page-intro">
           <p class="eyebrow">МАЛЕНЬКИЕ ШАГИ. БОЛЬШИЕ ПЕРЕМЕНЫ.</p>
-          <h1>Мои <span class="green">привычки.</span></h1>
+
+          <h1>
+            Мои <span class="green">привычки.</span>
+          </h1>
+
           <p class="muted">
             Регулярность важнее идеального результата.
           </p>
@@ -201,7 +279,12 @@
             autocomplete="off"
             required
           >
-          <button class="add-button" type="submit" aria-label="Добавить привычку">+</button>
+
+          <button
+            class="add-button"
+            type="submit"
+            aria-label="Добавить привычку"
+          >+</button>
         </form>
 
         <p class="form-hint">
@@ -211,20 +294,95 @@
       </section>
 
 
+      <!-- ================================== -->
+      <!-- ЗАДАЧИ -->
+      <!-- ================================== -->
+
+      <section class="page" id="page-tasks">
+
+        <div class="page-intro">
+          <p class="eyebrow">ПЛАНИРУЙ. ДЕЙСТВУЙ. ВЫПОЛНЯЙ.</p>
+
+          <h1>
+            Мои <span class="green">задачи.</span>
+          </h1>
+
+          <p class="muted">
+            Записывай дела, устанавливай сроки и отмечай результат.
+          </p>
+        </div>
+
+        <div class="section-heading">
+          <h2>Список задач</h2>
+          <span class="count-chip" id="task-total">0 задач</span>
+        </div>
+
+        <div class="task-list" id="tasks-list"></div>
+
+
+        <!-- ФОРМА СОЗДАНИЯ ЗАДАЧИ -->
+
+        <form class="add-form task-add-form" id="task-form">
+
+          <input
+            id="task-input"
+            type="text"
+            maxlength="200"
+            placeholder="Что нужно сделать?"
+            autocomplete="off"
+            required
+          >
+
+          <button
+            class="add-button"
+            type="submit"
+            aria-label="Добавить задачу"
+          >+</button>
+
+          <div class="task-date-field">
+            <label for="task-date">Срок выполнения</label>
+
+            <input
+              id="task-date"
+              type="date"
+            >
+          </div>
+
+        </form>
+
+        <p class="form-hint">
+          Дата необязательна. Ты можешь изменить задачу или срок позже.
+        </p>
+
+      </section>
+
+
+      <!-- ================================== -->
       <!-- ПРОФИЛЬ -->
+      <!-- ================================== -->
+
       <section class="page" id="page-profile">
 
         <div class="page-intro">
           <p class="eyebrow">ТВОЙ ПРОГРЕСС</p>
-          <h1>Мой <span class="green">профиль.</span></h1>
+
+          <h1>
+            Мой <span class="green">профиль.</span>
+          </h1>
+
           <p class="muted">
             Каждый день — вклад в твою будущую версию.
           </p>
         </div>
 
+
+        <!-- КАРТОЧКА ПРОФИЛЯ -->
+
         <div class="profile-card">
           <div class="profile-avatar" id="profile-avatar">U</div>
+
           <h2 id="profile-name">Пользователь</h2>
+
           <span class="profile-rank">LEVEL UP MEMBER</span>
 
           <div class="profile-xp">
@@ -233,36 +391,58 @@
           </div>
         </div>
 
+
+        <!-- ВЫБОР ТЕМЫ -->
+
         <div class="section-heading">
           <h2>Настройки оформления</h2>
         </div>
 
         <div class="settings-card">
+
           <div class="settings-heading">
             <span class="settings-icon">◐</span>
+
             <div>
               <strong>Тема приложения</strong>
-              <small>Выбери удобное оформление</small>
+              <small>Выбери свой цветовой стиль</small>
             </div>
           </div>
 
           <div class="theme-options">
-            <button class="theme-option active" type="button" data-theme-choice="dark">
-              <span>◑</span>
-              <small>Тёмная</small>
+
+            <button
+              class="theme-option"
+              type="button"
+              data-theme-choice="green"
+            >
+              <span>🟢</span>
+              <small>Зелёная</small>
             </button>
 
-            <button class="theme-option" type="button" data-theme-choice="light">
-              <span>☀</span>
-              <small>Светлая</small>
+            <button
+              class="theme-option"
+              type="button"
+              data-theme-choice="blue"
+            >
+              <span>🔵</span>
+              <small>Синяя</small>
             </button>
 
-            <button class="theme-option" type="button" data-theme-choice="auto">
-              <span>◐</span>
-              <small>Авто</small>
+            <button
+              class="theme-option"
+              type="button"
+              data-theme-choice="red"
+            >
+              <span>🔴</span>
+              <small>Красная</small>
             </button>
+
           </div>
         </div>
+
+
+        <!-- БУДУЩИЕ ФУНКЦИИ -->
 
         <div class="section-heading">
           <h2>Развитие LEVEL UP</h2>
@@ -270,6 +450,7 @@
 
         <div class="feature-card">
           <div class="feature-icon">⚡</div>
+
           <div>
             <strong>Система опыта и уровней</strong>
             <p>Получай XP за действия и отслеживай свой рост.</p>
@@ -279,6 +460,7 @@
 
         <div class="feature-card">
           <div class="feature-icon">🏆</div>
+
           <div>
             <strong>Достижения</strong>
             <p>Открывай награды за дисциплину и результаты.</p>
@@ -288,6 +470,7 @@
 
         <div class="feature-card">
           <div class="feature-icon">📊</div>
+
           <div>
             <strong>Подробная аналитика</strong>
             <p>Изучай статистику и отслеживай динамику.</p>
@@ -297,8 +480,9 @@
 
         <div class="notice">
           <span class="notice-icon">ⓘ</span>
+
           <p>
-            Твои цели и привычки сохраняются на сервере.
+            Твои цели, привычки и задачи сохраняются на сервере.
             Дополнительные возможности будут подключаться постепенно.
           </p>
         </div>
@@ -308,32 +492,67 @@
     </main>
 
 
-    <!-- НАВИГАЦИЯ -->
+    <!-- ================================== -->
+    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+    <!-- ================================== -->
+
     <nav class="bottom-nav" aria-label="Основная навигация">
-      <button class="nav-item active" data-page="home" type="button">
+
+      <button
+        class="nav-item active"
+        data-page="home"
+        type="button"
+      >
         <span>⌂</span>
         <small>Главная</small>
       </button>
 
-      <button class="nav-item" data-page="goals" type="button">
+      <button
+        class="nav-item"
+        data-page="goals"
+        type="button"
+      >
         <span>◎</span>
         <small>Цели</small>
       </button>
 
-      <button class="nav-item" data-page="habits" type="button">
+      <button
+        class="nav-item"
+        data-page="habits"
+        type="button"
+      >
         <span>✳</span>
         <small>Привычки</small>
       </button>
 
-      <button class="nav-item" data-page="profile" type="button">
+      <button
+        class="nav-item"
+        data-page="tasks"
+        type="button"
+      >
+        <span>✓</span>
+        <small>Задачи</small>
+      </button>
+
+      <button
+        class="nav-item"
+        data-page="profile"
+        type="button"
+      >
         <span>◉</span>
         <small>Профиль</small>
       </button>
+
     </nav>
 
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div
+    class="toast"
+    id="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
 
   <script src="app.js"></script>
 </body>
