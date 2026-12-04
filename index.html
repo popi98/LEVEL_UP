@@ -1,166 +1,340 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#090d0a">
-  <title>LEVEL UP</title>
+  <meta name="color-scheme" content="dark light">
+  <title>LEVEL UP — Твой путь к лучшей версии</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
   <div class="app-shell">
+
     <header class="topbar">
       <a class="brand" href="#" aria-label="LEVEL UP">
         <span class="brand-mark">L</span>
         <span>LEVEL<span class="green">UP</span></span>
       </a>
+
       <div class="topbar-right">
-        <span class="demo-label">DEMO</span>
+        <button class="theme-icon-button" id="theme-cycle" type="button" aria-label="Изменить тему">
+          <span id="theme-icon">◐</span>
+        </button>
         <div class="avatar" id="avatar">U</div>
       </div>
     </header>
 
     <main>
+
+      <!-- ГЛАВНАЯ -->
       <section class="page active" id="page-home">
+
         <div class="welcome">
           <p class="eyebrow" id="today-label">ТВОЙ ПУТЬ НАЧИНАЕТСЯ СЕГОДНЯ</p>
           <h1>Стань лучше.<br><span class="green">Каждый день.</span></h1>
-          <p class="muted" id="welcome-name">Добро пожаловать в LEVEL UP.</p>
+          <p class="muted" id="welcome-name">
+            Добро пожаловать в LEVEL UP.
+          </p>
         </div>
 
         <div class="level-card">
           <div class="level-top">
             <div>
-              <span class="eyebrow">ТВОЙ УРОВЕНЬ</span>
-              <div class="level-number">LEVEL <strong id="level-number">01</strong></div>
+              <span class="eyebrow">ТВОЁ РАЗВИТИЕ</span>
+              <div class="level-number">LEVEL <strong id="level-number">—</strong></div>
             </div>
-            <div class="xp-total"><strong id="xp-total">120</strong><span>XP</span></div>
+            <div class="xp-total">
+              <strong id="xp-total">—</strong>
+              <span>XP</span>
+            </div>
           </div>
-          <div class="progress-track"><div class="progress-fill" id="xp-progress"></div></div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="xp-progress"></div>
+          </div>
+
           <div class="progress-caption">
-            <span id="xp-current">120 XP</span>
-            <span id="xp-next">До уровня 2: 80 XP</span>
+            <span id="xp-current">Система опыта</span>
+            <span id="xp-next">Скоро появится</span>
           </div>
         </div>
 
         <div class="section-heading">
-          <div><p class="eyebrow">ТВОЯ АКТИВНОСТЬ</p><h2>Сегодня</h2></div>
+          <div>
+            <p class="eyebrow">ТВОЯ АКТИВНОСТЬ</p>
+            <h2>Сегодня</h2>
+          </div>
           <span class="date-chip" id="date-chip"></span>
         </div>
 
         <div class="stats-grid">
           <article class="stat-card">
             <span class="stat-icon">◎</span>
-            <strong id="goals-count">2/4</strong>
+            <strong id="goals-count">0/0</strong>
             <span>Цели выполнены</span>
           </article>
+
           <article class="stat-card">
             <span class="stat-icon">✳</span>
-            <strong id="habits-count">1/3</strong>
+            <strong id="habits-count">0/0</strong>
             <span>Привычки сегодня</span>
           </article>
+
           <article class="stat-card">
             <span class="stat-icon">⌁</span>
-            <strong id="streak-count">3</strong>
-            <span>Дней подряд</span>
+            <strong id="streak-count">—</strong>
+            <span>Серия дней</span>
           </article>
+
           <article class="stat-card">
             <span class="stat-icon">↗</span>
-            <strong id="week-count">68%</strong>
-            <span>Продуктивность</span>
+            <strong id="week-count">0%</strong>
+            <span>Общий прогресс</span>
           </article>
         </div>
 
         <div class="section-heading">
-          <div><p class="eyebrow">НЕ ОСТАНАВЛИВАЙСЯ</p><h2>На сегодня</h2></div>
-          <button class="text-button" data-page="habits">Все привычки ↗</button>
+          <div>
+            <p class="eyebrow">НЕ ОСТАНАВЛИВАЙСЯ</p>
+            <h2>На сегодня</h2>
+          </div>
+          <button class="text-button" data-page="habits">
+            Все привычки ↗
+          </button>
         </div>
+
         <div class="task-list" id="home-habits"></div>
 
         <div class="quote-card">
           <span class="quote-mark">“</span>
-          <p>Ты не обязан быть лучше всех. Ты обязан не переставать становиться лучше себя вчерашнего.</p>
+          <p>
+            Ты не обязан быть лучше всех.
+            Ты обязан не переставать становиться лучше себя вчерашнего.
+          </p>
           <span class="quote-author">— LEVEL UP</span>
         </div>
+
       </section>
 
+
+      <!-- ЦЕЛИ -->
       <section class="page" id="page-goals">
+
         <div class="page-intro">
           <p class="eyebrow">ДВИГАЙСЯ К СВОЕМУ</p>
           <h1>Мои <span class="green">цели.</span></h1>
-          <p class="muted">Большие результаты начинаются с конкретных действий.</p>
+          <p class="muted">
+            Большие результаты начинаются с конкретных действий.
+          </p>
         </div>
+
         <div class="section-heading">
           <h2>Твои цели</h2>
-          <span class="count-chip" id="goal-total">4 цели</span>
+          <span class="count-chip" id="goal-total">0 целей</span>
         </div>
+
         <div class="task-list" id="goals-list"></div>
+
         <form class="add-form" id="goal-form">
-          <input id="goal-input" type="text" maxlength="80" placeholder="Например: Прочитать 12 книг..." required>
-          <button class="add-button" type="submit">+</button>
+          <input
+            id="goal-input"
+            type="text"
+            maxlength="80"
+            placeholder="Например: Прочитать 12 книг..."
+            autocomplete="off"
+            required
+          >
+          <button class="add-button" type="submit" aria-label="Добавить цель">+</button>
         </form>
-        <p class="form-hint">Добавь цель, которую хочешь достичь.</p>
+
+        <p class="form-hint">
+          Добавь цель, которую хочешь достичь.
+        </p>
+
       </section>
 
+
+      <!-- ПРИВЫЧКИ -->
       <section class="page" id="page-habits">
+
         <div class="page-intro">
           <p class="eyebrow">МАЛЕНЬКИЕ ШАГИ. БОЛЬШИЕ ПЕРЕМЕНЫ.</p>
           <h1>Мои <span class="green">привычки.</span></h1>
-          <p class="muted">Регулярность важнее идеального результата.</p>
+          <p class="muted">
+            Регулярность важнее идеального результата.
+          </p>
         </div>
+
         <div class="habit-summary">
-          <div><strong id="habit-done-big">1</strong><span>выполнено сегодня</span></div>
+          <div>
+            <strong id="habit-done-big">0</strong>
+            <span>выполнено сегодня</span>
+          </div>
+
           <div class="summary-divider"></div>
-          <div><strong id="habit-total-big">3</strong><span>всего привычек</span></div>
+
+          <div>
+            <strong id="habit-total-big">0</strong>
+            <span>всего привычек</span>
+          </div>
         </div>
-        <div class="section-heading"><h2>Ежедневные действия</h2></div>
+
+        <div class="section-heading">
+          <h2>Ежедневные действия</h2>
+        </div>
+
         <div class="task-list" id="habits-list"></div>
+
         <form class="add-form" id="habit-form">
-          <input id="habit-input" type="text" maxlength="80" placeholder="Например: Читать 30 минут..." required>
-          <button class="add-button" type="submit">+</button>
+          <input
+            id="habit-input"
+            type="text"
+            maxlength="80"
+            placeholder="Например: Читать 30 минут..."
+            autocomplete="off"
+            required
+          >
+          <button class="add-button" type="submit" aria-label="Добавить привычку">+</button>
         </form>
-        <p class="form-hint">Создай привычку и отмечай её выполнение каждый день.</p>
+
+        <p class="form-hint">
+          Создай привычку и отмечай её выполнение каждый день.
+        </p>
+
       </section>
 
+
+      <!-- ПРОФИЛЬ -->
       <section class="page" id="page-profile">
+
         <div class="page-intro">
           <p class="eyebrow">ТВОЙ ПРОГРЕСС</p>
           <h1>Мой <span class="green">профиль.</span></h1>
-          <p class="muted">Каждый день — вклад в твою будущую версию.</p>
+          <p class="muted">
+            Каждый день — вклад в твою будущую версию.
+          </p>
         </div>
+
         <div class="profile-card">
           <div class="profile-avatar" id="profile-avatar">U</div>
           <h2 id="profile-name">Пользователь</h2>
           <span class="profile-rank">LEVEL UP MEMBER</span>
-          <div class="profile-xp"><strong id="profile-xp">120 XP</strong><span>Общий опыт</span></div>
+
+          <div class="profile-xp">
+            <strong id="profile-xp">—</strong>
+            <span>Система опыта появится позже</span>
+          </div>
         </div>
-        <div class="section-heading"><h2>Твои достижения</h2></div>
-        <div class="achievement-grid">
-          <div class="achievement"><span>🚀</span><strong>Первый шаг</strong><small>Начало пути</small></div>
-          <div class="achievement locked"><span>🔥</span><strong>Серия 7</strong><small>7 дней подряд</small></div>
-          <div class="achievement locked"><span>🎯</span><strong>Целеустремлённый</strong><small>5 целей выполнено</small></div>
-          <div class="achievement locked"><span>⚡</span><strong>1000 XP</strong><small>Набери 1000 XP</small></div>
+
+        <div class="section-heading">
+          <h2>Настройки оформления</h2>
         </div>
+
+        <div class="settings-card">
+          <div class="settings-heading">
+            <span class="settings-icon">◐</span>
+            <div>
+              <strong>Тема приложения</strong>
+              <small>Выбери удобное оформление</small>
+            </div>
+          </div>
+
+          <div class="theme-options">
+            <button class="theme-option active" type="button" data-theme-choice="dark">
+              <span>◑</span>
+              <small>Тёмная</small>
+            </button>
+
+            <button class="theme-option" type="button" data-theme-choice="light">
+              <span>☀</span>
+              <small>Светлая</small>
+            </button>
+
+            <button class="theme-option" type="button" data-theme-choice="auto">
+              <span>◐</span>
+              <small>Авто</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <h2>Развитие LEVEL UP</h2>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <div>
+            <strong>Система опыта и уровней</strong>
+            <p>Получай XP за действия и отслеживай свой рост.</p>
+            <span class="feature-status">В РАЗРАБОТКЕ</span>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <div>
+            <strong>Достижения</strong>
+            <p>Открывай награды за дисциплину и результаты.</p>
+            <span class="feature-status">В РАЗРАБОТКЕ</span>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <div>
+            <strong>Подробная аналитика</strong>
+            <p>Изучай статистику и отслеживай динамику.</p>
+            <span class="feature-status">В РАЗРАБОТКЕ</span>
+          </div>
+        </div>
+
         <div class="notice">
           <span class="notice-icon">ⓘ</span>
-          <p>Это демонстрационный профиль. Реальные достижения и опыт подключим к базе данных на следующем этапе.</p>
+          <p>
+            Твои цели и привычки сохраняются на сервере.
+            Дополнительные возможности будут подключаться постепенно.
+          </p>
         </div>
+
       </section>
+
     </main>
 
+
+    <!-- НАВИГАЦИЯ -->
     <nav class="bottom-nav" aria-label="Основная навигация">
-      <button class="nav-item active" data-page="home"><span>⌂</span><small>Главная</small></button>
-      <button class="nav-item" data-page="goals"><span>◎</span><small>Цели</small></button>
-      <button class="nav-item" data-page="habits"><span>✳</span><small>Привычки</small></button>
-      <button class="nav-item" data-page="profile"><span>◉</span><small>Профиль</small></button>
+      <button class="nav-item active" data-page="home" type="button">
+        <span>⌂</span>
+        <small>Главная</small>
+      </button>
+
+      <button class="nav-item" data-page="goals" type="button">
+        <span>◎</span>
+        <small>Цели</small>
+      </button>
+
+      <button class="nav-item" data-page="habits" type="button">
+        <span>✳</span>
+        <small>Привычки</small>
+      </button>
+
+      <button class="nav-item" data-page="profile" type="button">
+        <span>◉</span>
+        <small>Профиль</small>
+      </button>
     </nav>
+
   </div>
-  <div class="toast" id="toast" role="status"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script src="app.js"></script>
 </body>
 </html>
