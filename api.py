@@ -26,7 +26,7 @@ if not BOT_TOKEN:
 if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
     raise RuntimeError("Проверь SUPABASE_URL и SUPABASE_SECRET_KEY в .env")
 
-app = FastAPI(title="LEVEL UP API", version="1.0.0")
+app = FastAPI(title="LEVEL UP API", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -49,7 +49,6 @@ def validate_telegram_init_data(init_data: str) -> dict:
         pairs = parse_qsl(init_data, keep_blank_values=True)
         data = dict(pairs)
 
-        # Не допускаем неоднозначные повторяющиеся параметры.
         if len(data) != len(pairs):
             raise ValueError("Повторяющиеся параметры")
 
@@ -215,6 +214,17 @@ class HabitCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
 
 
+class TaskCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    due_date: date | None = None
+
+
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    due_date: date | None = None
+    completed: bool | None = None
+
+
 # ==========================================
 # СЛУЖЕБНЫЕ ФУНКЦИИ
 # ==========================================
@@ -224,7 +234,6 @@ def today_string() -> str:
 
 
 async def get_streak(user_id: int, habit_id: int) -> int:
-    # В habit_logs.user_id хранится внутренний users.id, не telegram_id.
     logs = await supabase_request(
         "GET",
         "habit_logs",
@@ -273,7 +282,6 @@ async def health():
 
 @app.get("/health/supabase")
 async def health_supabase():
-    """Проверяет доступность таблицы users в Supabase, не раскрывая секреты."""
     await supabase_request(
         "GET",
         "users",
@@ -317,12 +325,17 @@ async def create_goal(
     body: GoalCreate,
     user: dict = Depends(get_current_user),
 ):
+    title = body.title.strip()
+
+    if not title:
+        raise HTTPException(status_code=400, detail="Пустое название")
+
     result = await supabase_request(
         "POST",
         "goals",
         payload={
             "user_id": user["id"],
-            "title": body.title.strip(),
+            "title": title,
             "completed": False,
         },
         prefer="return=representation",
@@ -387,6 +400,106 @@ async def remove_goal(
 
 
 # ==========================================
+# ЗАДАЧИ
+# ==========================================
+
+@app.get("/api/tasks")
+async def get_tasks(user: dict = Depends(get_current_user)):
+    return await supabase_request(
+        "GET",
+        "tasks",
+        params={
+            "select": "id,title,due_date,completed,created_at",
+            "user_id": f"eq.{user['id']}",
+            "order": "due_date.asc.nullslast,created_at.desc",
+        },
+    )
+
+
+@app.post("/api/tasks")
+async def create_task(
+    body: TaskCreate,
+    user: dict = Depends(get_current_user),
+):
+    title = body.title.strip()
+
+    if not title:
+        raise HTTPException(status_code=400, detail="Пустое название")
+
+    result = await supabase_request(
+        "POST",
+        "tasks",
+        payload={
+            "user_id": user["id"],
+            "title": title,
+            "due_date": body.due_date.isoformat() if body.due_date else None,
+            "completed": False,
+        },
+        prefer="return=representation",
+    )
+
+    return result[0] if result else {}
+
+
+@app.patch("/api/tasks/{task_id}")
+async def edit_task(
+    task_id: int,
+    body: TaskUpdate,
+    user: dict = Depends(get_current_user),
+):
+    changes = body.model_dump(exclude_unset=True)
+
+    if not changes:
+        raise HTTPException(status_code=400, detail="Нет изменений")
+
+    if "title" in changes and changes["title"] is not None:
+        changes["title"] = changes["title"].strip()
+
+        if not changes["title"]:
+            raise HTTPException(status_code=400, detail="Пустое название")
+
+    if "due_date" in changes and changes["due_date"] is not None:
+        changes["due_date"] = changes["due_date"].isoformat()
+
+    result = await supabase_request(
+        "PATCH",
+        "tasks",
+        params={
+            "id": f"eq.{task_id}",
+            "user_id": f"eq.{user['id']}",
+        },
+        payload=changes,
+        prefer="return=representation",
+    )
+
+    if not result:
+        raise HTTPException(status_code=404, detail="Задача не найдена")
+
+    return result[0]
+
+
+@app.delete("/api/tasks/{task_id}")
+async def remove_task(
+    task_id: int,
+    user: dict = Depends(get_current_user),
+):
+    result = await supabase_request(
+        "DELETE",
+        "tasks",
+        params={
+            "id": f"eq.{task_id}",
+            "user_id": f"eq.{user['id']}",
+        },
+        prefer="return=representation",
+    )
+
+    if not result:
+        raise HTTPException(status_code=404, detail="Задача не найдена")
+
+    return {"success": True}
+
+
+# ==========================================
 # ПРИВЫЧКИ
 # ==========================================
 
@@ -432,12 +545,17 @@ async def create_habit(
     body: HabitCreate,
     user: dict = Depends(get_current_user),
 ):
+    title = body.title.strip()
+
+    if not title:
+        raise HTTPException(status_code=400, detail="Пустое название")
+
     result = await supabase_request(
         "POST",
         "habits",
         payload={
             "user_id": user["id"],
-            "title": body.title.strip(),
+            "title": title,
         },
         prefer="return=representation",
     )
