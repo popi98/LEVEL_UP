@@ -1,87 +1,93 @@
 
-/* ==========================================
-   LEVEL UP — THREE DARK COLOR THEMES
-   ========================================== */
+/* =========================================
+   LEVEL UP — THREE PREMIUM DARK THEMES
+   ========================================= */
 
-/* DARK GREEN */
+/* GREEN — энергия и рост */
 :root[data-theme="green"] {
   color-scheme: dark;
-  --bg: #090f0c;
-  --bg-soft: #101b14;
-  --surface: rgba(21, 36, 27, .88);
-  --surface-2: #17271d;
-  --surface-3: #213629;
-  --border: rgba(91, 220, 145, .18);
+  --bg: #0b1710;
+  --bg-soft: #102017;
+  --surface: rgba(22, 42, 30, .94);
+  --surface-2: #193224;
+  --surface-3: #254632;
+  --border: rgba(85, 214, 139, .22);
   --border-soft: rgba(255, 255, 255, .07);
   --green: #55d68b;
   --green-dark: #26965b;
-  --text: #f0f7f2;
-  --muted: #91a397;
-  --danger: #ff7777;
-  --shadow: 0 18px 50px rgba(0, 0, 0, .24);
-  --accent-light: #9af0b9;
+  --accent-light: #a0f2bd;
   --accent-contrast: #092015;
   --accent-rgb: 85, 214, 139;
+  --text: #f0fff4;
+  --muted: #91aa99;
+  --danger: #ff7777;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .28);
 }
 
-/* DARK BLUE */
+/* BLUE — фокус и технологии */
 :root[data-theme="blue"] {
   color-scheme: dark;
-  --bg: #080e19;
-  --bg-soft: #101a2b;
-  --surface: rgba(20, 34, 55, .90);
-  --surface-2: #172740;
-  --surface-3: #223957;
-  --border: rgba(86, 157, 255, .20);
+  --bg: #0b1425;
+  --bg-soft: #111f35;
+  --surface: rgba(22, 39, 65, .94);
+  --surface-2: #1a2c49;
+  --surface-3: #294466;
+  --border: rgba(102, 170, 255, .24);
   --border-soft: rgba(255, 255, 255, .07);
   --green: #66aaff;
   --green-dark: #347bd5;
-  --text: #f0f5ff;
-  --muted: #91a1bb;
-  --danger: #ff7777;
-  --shadow: 0 18px 50px rgba(0, 0, 0, .28);
-  --accent-light: #a9d0ff;
+  --accent-light: #b4d7ff;
   --accent-contrast: #0a1930;
   --accent-rgb: 102, 170, 255;
+  --text: #f0f5ff;
+  --muted: #96a9c8;
+  --danger: #ff8585;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .32);
 }
 
-/* DARK RED */
+/* RED — сила и амбиции */
 :root[data-theme="red"] {
   color-scheme: dark;
-  --bg: #140a0d;
-  --bg-soft: #211115;
-  --surface: rgba(47, 24, 30, .90);
-  --surface-2: #321b22;
-  --surface-3: #47252f;
-  --border: rgba(235, 91, 111, .20);
+  --bg: #1a0d12;
+  --bg-soft: #251219;
+  --surface: rgba(48, 25, 33, .95);
+  --surface-2: #351c26;
+  --surface-3: #4a2935;
+  --border: rgba(237, 104, 120, .24);
   --border-soft: rgba(255, 255, 255, .07);
   --green: #ed6878;
   --green-dark: #b83c50;
-  --text: #fff1f2;
-  --muted: #b49a9f;
-  --danger: #ff8b8b;
-  --shadow: 0 18px 50px rgba(0, 0, 0, .30);
-  --accent-light: #ffadb6;
+  --accent-light: #ffb1ba;
   --accent-contrast: #2b0d13;
   --accent-rgb: 237, 104, 120;
+  --text: #fff1f3;
+  --muted: #b99da4;
+  --danger: #ff8b8b;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .34);
 }
 
-/* GENERAL BACKGROUNDS */
+/* BACKGROUND */
+html {
+  background: var(--bg);
+}
+
 body {
   background:
     radial-gradient(
       ellipse at 85% 0%,
-      rgba(var(--accent-rgb), .13),
+      rgba(var(--accent-rgb), .14),
       transparent 34rem
     ),
     radial-gradient(
       ellipse at 0% 60%,
-      rgba(var(--accent-rgb), .06),
+      rgba(var(--accent-rgb), .07),
       transparent 30rem
     ),
     var(--bg);
+  transition: background .3s ease, color .3s ease;
 }
 
+/* ACCENT ELEMENTS */
 .brand-mark,
 .avatar,
 .profile-avatar,
@@ -95,26 +101,47 @@ body {
 }
 
 .brand-mark {
-  box-shadow: 0 0 22px rgba(var(--accent-rgb), .22);
+  box-shadow: 0 0 22px rgba(var(--accent-rgb), .25);
 }
 
 .avatar,
 .profile-avatar {
-  box-shadow: 0 0 22px rgba(var(--accent-rgb), .16);
+  box-shadow: 0 0 22px rgba(var(--accent-rgb), .18);
 }
 
-/* MAIN LEVEL CARD */
+/* HEADINGS AND ICONS */
+.green,
+.eyebrow,
+.level-number strong,
+.xp-total,
+.stat-icon,
+.habit-summary strong,
+.text-button,
+.quote-mark,
+.quote-author,
+.task-meta,
+.settings-icon,
+.notice-icon,
+.feature-status {
+  color: var(--green);
+}
+
+/* LEVEL CARD */
 .level-card {
   background:
     radial-gradient(
       circle at 100% 0%,
-      rgba(var(--accent-rgb), .17),
+      rgba(var(--accent-rgb), .18),
       transparent 48%
     ),
     linear-gradient(135deg, var(--surface-2), var(--bg-soft));
 }
 
 /* PROGRESS */
+.progress-track {
+  background: var(--surface-3);
+}
+
 .progress-fill {
   background: linear-gradient(
     90deg,
@@ -124,25 +151,19 @@ body {
   box-shadow: 0 0 14px rgba(var(--accent-rgb), .35);
 }
 
-/* BUTTONS */
-.add-button {
-  box-shadow: 0 5px 18px rgba(var(--accent-rgb), .18);
+/* CARDS */
+.stat-card,
+.task-item,
+.quote-card,
+.habit-summary,
+.profile-card,
+.date-chip,
+.count-chip,
+.theme-icon-button {
+  border-color: var(--border);
+  background-color: var(--surface);
 }
 
-.add-form input:focus {
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .10);
-}
-
-/* TASKS */
-.task-check.done {
-  box-shadow: 0 0 13px rgba(var(--accent-rgb), .22);
-}
-
-.delete-button:active {
-  color: var(--green);
-}
-
-/* DECORATIVE CARDS */
 .quote-card,
 .habit-summary,
 .profile-card {
@@ -155,9 +176,46 @@ body {
     var(--surface);
 }
 
+/* BUTTONS */
+.add-button {
+  box-shadow: 0 5px 18px rgba(var(--accent-rgb), .22);
+}
+
+.add-form input:focus,
+.task-date-field:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .12);
+}
+
+.theme-icon-button {
+  color: var(--green);
+}
+
+/* TASKS */
+.task-check.done {
+  border-color: var(--green);
+  background: var(--green);
+  box-shadow: 0 0 13px rgba(var(--accent-rgb), .25);
+}
+
+.task-meta {
+  color: var(--green);
+}
+
+.delete-button:active {
+  color: var(--green);
+}
+
 /* NAVIGATION */
+.bottom-nav {
+  border-color: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+}
+
 .nav-item.active {
-  background: rgba(var(--accent-rgb), .08);
+  background: rgba(var(--accent-rgb), .10);
+  color: var(--green);
 }
 
 .nav-item.active span {
@@ -169,27 +227,33 @@ body {
   border-color: var(--green);
   background: var(--surface-3);
   color: var(--green);
-  box-shadow: 0 0 17px rgba(var(--accent-rgb), .12);
+  box-shadow: 0 0 17px rgba(var(--accent-rgb), .14);
 }
 
-/* ICONS AND ACCENTS */
-.stat-icon,
-.settings-icon,
-.notice-icon,
-.feature-status,
-.quote-author,
-.quote-mark,
-.text-button,
-.task-meta {
-  color: var(--green);
+/* INPUTS */
+input,
+textarea,
+select {
+  accent-color: var(--green);
 }
 
-/* TELEGRAM SAFE AREA */
-html {
-  background: var(--bg);
+input:focus-visible,
+button:focus-visible {
+  outline-color: var(--green);
 }
 
-.bottom-nav {
-  background: var(--surface);
+/* SMOOTH TRANSITIONS */
+.level-card,
+.stat-card,
+.task-item,
+.quote-card,
+.habit-summary,
+.profile-card,
+.bottom-nav,
+.theme-option {
+  transition:
+    background .3s ease,
+    border-color .3s ease,
+    box-shadow .3s ease,
+    color .3s ease;
 }
-
