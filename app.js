@@ -6,13 +6,6 @@ const API_BASE = "https://level-up-api-wotb.onrender.com";
 
 const tg = window.Telegram?.WebApp;
 
-if (tg) {
-  tg.ready();
-  tg.expand();
-  tg.setHeaderColor("#090d0a");
-  tg.setBackgroundColor("#090d0a");
-}
-
 const state = {
   user: null,
   goals: [],
@@ -24,6 +17,139 @@ const state = {
 let toastTimer;
 
 const $ = (id) => document.getElementById(id);
+
+
+// ==========================================
+// ТЕМЫ ОФОРМЛЕНИЯ
+// ==========================================
+
+const THEME_STORAGE_KEY = "levelup_theme";
+
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+
+    if (["dark", "light", "auto"].includes(saved)) {
+      return saved;
+    }
+  } catch (error) {
+    console.warn("Не удалось прочитать настройки темы:", error);
+  }
+
+  return "dark";
+}
+
+let currentTheme = getSavedTheme();
+
+function getEffectiveTheme() {
+  if (currentTheme === "auto") {
+    return window.matchMedia("(prefers-color-scheme: light)").matches
+      ? "light"
+      : "dark";
+  }
+
+  return currentTheme;
+}
+
+function updateTelegramTheme() {
+  if (!tg) return;
+
+  const effectiveTheme = getEffectiveTheme();
+
+  const background = effectiveTheme === "dark"
+    ? "#090d0a"
+    : "#f1f5f0";
+
+  try {
+    tg.setHeaderColor(background);
+    tg.setBackgroundColor(background);
+  } catch (error) {
+    console.warn("Не удалось обновить тему Telegram:", error);
+  }
+}
+
+function applyTheme() {
+  const effectiveTheme = getEffectiveTheme();
+
+  document.documentElement.dataset.theme = effectiveTheme;
+
+  const icon = $("theme-icon");
+
+  if (icon) {
+    icon.textContent =
+      currentTheme === "dark" ? "◑" :
+      currentTheme === "light" ? "☀" : "◐";
+  }
+
+  document.querySelectorAll("[data-theme-choice]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.themeChoice === currentTheme
+    );
+  });
+
+  updateTelegramTheme();
+}
+
+function setTheme(theme) {
+  if (!["dark", "light", "auto"].includes(theme)) {
+    return;
+  }
+
+  currentTheme = theme;
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch (error) {
+    console.warn("Не удалось сохранить тему:", error);
+  }
+
+  applyTheme();
+
+  const names = {
+    dark: "Тёмная тема включена",
+    light: "Светлая тема включена",
+    auto: "Автоматическая тема включена"
+  };
+
+  showToast(names[theme]);
+}
+
+document.querySelectorAll("[data-theme-choice]").forEach(button => {
+  button.addEventListener("click", () => {
+    setTheme(button.dataset.themeChoice);
+  });
+});
+
+$("theme-cycle")?.addEventListener("click", () => {
+  const themes = ["dark", "light", "auto"];
+
+  const currentIndex = themes.indexOf(currentTheme);
+  const nextTheme = themes[(currentIndex + 1) % themes.length];
+
+  setTheme(nextTheme);
+});
+
+const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: light)");
+
+colorSchemeQuery.addEventListener?.("change", () => {
+  if (currentTheme === "auto") {
+    applyTheme();
+  }
+});
+
+applyTheme();
+
+
+// ==========================================
+// TELEGRAM
+// ==========================================
+
+if (tg) {
+  tg.ready();
+  tg.expand();
+  updateTelegramTheme();
+}
 
 
 // ==========================================
@@ -164,19 +290,16 @@ function setupDate() {
 // ==========================================
 
 function updateXP() {
-  const xp = 0;
-  const level = 1;
-
-  $("level-number").textContent = "01";
-  $("xp-total").textContent = xp;
-  $("xp-current").textContent = "0 / 200 XP";
-  $("xp-next").textContent = "Система опыта появится позже";
+  $("level-number").textContent = "—";
+  $("xp-total").textContent = "—";
+  $("xp-current").textContent = "Система опыта";
+  $("xp-next").textContent = "Скоро появится";
   $("xp-progress").style.width = "0%";
 
   const profileXP = $("profile-xp");
 
   if (profileXP) {
-    profileXP.textContent = "0 XP";
+    profileXP.textContent = "—";
   }
 }
 
@@ -199,6 +322,7 @@ async function loadData() {
     ]);
 
     state.user = user;
+
     state.goals = goals.map(goal => ({
       id: goal.id,
       title: goal.title,
@@ -253,7 +377,7 @@ function renderGoals() {
         <button
           class="task-check ${goal.done ? "done" : ""}"
           data-action="goal-toggle"
-          data-id="${goal.id}"
+          data-id="${escapeHTML(goal.id)}"
           aria-label="${goal.done ? "Отменить выполнение" : "Выполнить цель"}"
         >
           ${goal.done ? "✓" : ""}
@@ -267,14 +391,14 @@ function renderGoals() {
         <button
           class="delete-button"
           data-action="goal-edit"
-          data-id="${goal.id}"
+          data-id="${escapeHTML(goal.id)}"
           aria-label="Изменить цель"
         >✎</button>
 
         <button
           class="delete-button"
           data-action="goal-delete"
-          data-id="${goal.id}"
+          data-id="${escapeHTML(goal.id)}"
           aria-label="Удалить цель"
         >×</button>
       </div>
@@ -298,7 +422,7 @@ function renderHabits() {
       <button
         class="task-check ${habit.done ? "done" : ""}"
         data-action="habit-toggle"
-        data-id="${habit.id}"
+        data-id="${escapeHTML(habit.id)}"
         ${habit.done ? "disabled" : ""}
         aria-label="Отметить выполнение"
       >
@@ -322,7 +446,7 @@ function renderHabits() {
         <button
           class="delete-button"
           data-action="habit-delete"
-          data-id="${habit.id}"
+          data-id="${escapeHTML(habit.id)}"
           aria-label="Удалить привычку"
         >×</button>
       `}
@@ -520,6 +644,7 @@ document.addEventListener("click", async (event) => {
   try {
 
     // ВЫПОЛНЕНИЕ / ОТМЕНА ЦЕЛИ
+
     if (action === "goal-toggle") {
       const goal = state.goals.find(item => item.id === id);
 
@@ -545,6 +670,7 @@ document.addEventListener("click", async (event) => {
 
 
     // ИЗМЕНЕНИЕ НАЗВАНИЯ ЦЕЛИ
+
     if (action === "goal-edit") {
       const goal = state.goals.find(item => item.id === id);
 
@@ -577,6 +703,7 @@ document.addEventListener("click", async (event) => {
 
 
     // УДАЛЕНИЕ ЦЕЛИ
+
     if (action === "goal-delete") {
       const confirmed = window.confirm(
         "Удалить эту цель?"
@@ -596,6 +723,7 @@ document.addEventListener("click", async (event) => {
 
 
     // ВЫПОЛНЕНИЕ ПРИВЫЧКИ
+
     if (action === "habit-toggle") {
       const habit = state.habits.find(item => item.id === id);
 
@@ -615,6 +743,7 @@ document.addEventListener("click", async (event) => {
 
 
     // УДАЛЕНИЕ ПРИВЫЧКИ
+
     if (action === "habit-delete") {
       const confirmed = window.confirm(
         "Удалить эту привычку?"
